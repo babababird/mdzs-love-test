@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>魔道祖师·命定仙侣测试</title>
+  <style>
+    :root {
+      --ink: #2e3a35;
+      --bamboo: #d8efe4;
+      --cream: #f8f2e7;
+      --tan: #eadcc9;
+      --jade: #8cb09f;
+      --deep-jade: #507267;
+      --card: #fffcf6;
+      --pixel-border: #3f544c;
+      --pixel-shadow: #a7bdb3;
+      --warn: #9d3f47;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: var(--ink);
+      font-family: "Courier New", "PingFang SC", "Microsoft YaHei", monospace;
+      background: linear-gradient(160deg, var(--bamboo) 0%, var(--cream) 45%, var(--tan) 100%);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+      opacity: 0.12;
+      background:
+        radial-gradient(circle at 12% 18%, #7fa292 0 2px, transparent 2px 100%),
+        radial-gradient(circle at 72% 27%, #86a89a 0 2px, transparent 2px 100%),
+        radial-gradient(circle at 30% 68%, #7a968a 0 2px, transparent 2px 100%),
+        radial-gradient(circle at 86% 86%, #9bb8aa 0 2px, transparent 2px 100%);
+    }
+    #decorCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0.18;
+    }
+    .petal-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid #476756;
+      border-radius: 2px;
+      box-shadow: 2px 2px 0 #a8bd9a;
+      background: linear-gradient(140deg, #c7d7aa, #95b689);
+      animation: drift linear infinite;
+    }
+    @keyframes drift {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(110vh) translateX(35px) rotate(240deg); opacity: 0; }
+    }
+    .wrap {
+      width: min(980px, 94vw);
+      margin: 20px auto 40px;
+    }
+    .card {
+      background: var(--card);
+      border: 3px solid var(--pixel-border);
+      box-shadow: 4px 4px 0 var(--pixel-shadow);
+      border-radius: 4px;
+    }
+    .hero {
+      padding: 24px 20px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-family: "KaiTi", "STKaiti", "FangSong", serif;
+      font-size: clamp(1.72rem, 4vw, 2.6rem);
+      color: #314742;
+    }
+    .hero p {
+      margin: 6px 0;
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+    .tag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border: 2px solid #6f877d;
+      background: #edf6ef;
+      box-shadow: 3px 3px 0 #bfcdc5;
+      font-size: 0.9rem;
+    }
+    .quiz-panel {
+      padding: 16px;
+    }
+    .progress-wrap {
+      margin-bottom: 12px;
+    }
+    .progress {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      color: #3a5a4f;
+    }
+    .bar-track {
+      width: 100%;
+      height: 16px;
+      border: 2px solid #4f695f;
+      background: #eef4f0;
+      box-shadow: inset 0 0 0 1px #d8e3dd;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #88b39f, #63917d);
+      transition: width .2s ease;
+    }
+    .question {
+      padding: 14px;
+      min-height: 280px;
+    }
+    .q-head {
+      font-size: 0.9rem;
+      color: #516b60;
+      margin-bottom: 8px;
+    }
+    .q-title {
+      font-size: 1.04rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+    .options input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .opt {
+      display: block;
+      border: 2px solid #526b62;
+      background: #f8f4ec;
+      box-shadow: 3px 3px 0 #c9d5ce;
+      padding: 10px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+      line-height: 1.42;
+      font-size: 0.95rem;
+    }
+    .opt:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 #afc1b7;
+      background: #f1eee5;
+    }
+    .options input[type="radio"]:checked + .opt {
+      background: #dbefdf;
+      border-color: #39594e;
+      box-shadow: 2px 2px 0 #7b9b90;
+      transform: translate(1px, 1px);
+    }
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      border: 3px solid #3f544c;
+      background: #e8f4eb;
+      color: #25443a;
+      padding: 10px 16px;
+      border-radius: 4px;
+      box-shadow: 3px 3px 0 #a7bcb2;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    }
+    .btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 #8ea89d;
+    }
+    .btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 #8ea89d;
+    }
+    .btn[disabled] {
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+      opacity: 0.6;
+      transform: none;
+      box-shadow: 3px 3px 0 #b4c5be;
+    }
+    .msg {
+      min-height: 20px;
+      color: var(--warn);
+      font-size: 0.92rem;
+    }
+    .result {
+      margin-top: 18px;
+      padding: 16px;
+      display: none;
+    }
+    .result.show {
+      display: block;
+      animation: rise .22s ease;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-top {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .avatar-frame {
+      width: 90px;
+      height: 90px;
+      padding: 5px;
+      border: 3px solid #546f64;
+      box-shadow: 3px 3px 0 #b7c7bf;
+      border-radius: 6px;
+      background:
+        linear-gradient(45deg, rgba(143, 173, 161, 0.2) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(143, 173, 161, 0.2) 25%, transparent 25%),
+        #f6f3ea;
+      background-size: 10px 10px;
+    }
+    #avatar {
+      width: 80px;
+      height: 80px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border: 2px solid #324941;
+      border-radius: 4px;
+      background: #f6efe4;
+      display: block;
+    }
+    .result h2 {
+      margin: 0 0 8px;
+      font-family: "KaiTi", "STKaiti", serif;
+      font-size: clamp(1.4rem, 3.5vw, 1.8rem);
+    }
+    .chip {
+      display: inline-block;
+      padding: 4px 8px;
+      margin-right: 8px;
+      margin-bottom: 6px;
+      border: 2px solid #50695f;
+      box-shadow: 2px 2px 0 #b9c9c0;
+      background: #f1f8f3;
+      font-size: 0.86rem;
+    }
+    .result p {
+      margin: 8px 0;
+      line-height: 1.45;
+    }
+    .tiny {
+      font-size: 0.86rem;
+      color: #587468;
+    }
+    .analysis-box {
+      border: 2px solid #627c71;
+      box-shadow: 2px 2px 0 #bccac3;
+      background: #f5fbf7;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    .analysis-box h3 {
+      margin: 2px 0 8px;
+      font-size: 1rem;
+      font-family: "KaiTi", "STKaiti", serif;
+      color: #2f4b41;
+    }
+    .bars {
+      margin: 12px 0;
+      display: grid;
+      gap: 8px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 80px;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .track {
+      height: 14px;
+      border: 2px solid #4f695f;
+      background: #eef4f0;
+      box-shadow: inset 0 0 0 1px #d8e3dd;
+      position: relative;
+    }
+    .fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, #88b39f, #63917d);
+    }
+    .share-hint {
+      margin-top: 10px;
+      color: #4f6c61;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+    }
+    footer {
+      text-align: center;
+      margin-top: 18px;
+      padding: 14px 10px 8px;
+      color: #5a7369;
+      font-size: 0.88rem;
+    }
+    @media (max-width: 700px) {
+      .hero { padding: 18px 14px; }
+      .question { padding: 12px; min-height: 300px; }
+      .result-top { grid-template-columns: 1fr; }
+      .avatar-frame { margin: 0 auto; }
+      .bar-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="decorCanvas" aria-hidden="true"></canvas>
+  <div class="petal-layer" id="petals" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <section class="card hero">
+      <h1>魔道祖师·命定仙侣</h1>
+      <p>逐题作答你的命定缘分。每题提供 4 个“想法/做法”分支，答完即可解锁更细致的姻缘解析。</p>
+      <p>本测试不限制用户性别，也不限制角色性别与性向，任何角色都可能成为你的命定之人。</p>
+      <div class="tag">24 题 · 四维倾向：E/I · T/F · J/P · N/S</div>
+    </section>
+
+    <section class="card quiz-panel">
+      <div class="progress-wrap">
+        <div id="progressText" class="progress">第 1 / 24 题 · 已完成 0 题</div>
+        <div class="bar-track"><div id="progressFill" class="bar-fill"></div></div>
+      </div>
+      <form id="quizForm" novalidate>
+        <article id="questionCard" class="card question"></article>
+      </form>
+      <div class="actions">
+        <button id="prevBtn" class="btn" type="button">上一题</button>
+        <button id="nextBtn" class="btn" type="button">下一题</button>
+        <button id="submitBtn" class="btn" type="button" disabled>查看我的姻缘笺</button>
+        <button id="resetBtn" class="btn" type="button">重新测试</button>
+      </div>
+      <div id="message" class="msg" aria-live="polite"></div>
+    </section>
+
+    <section id="result" class="card result" aria-live="polite">
+      <div class="result-top">
+        <div class="avatar-frame">
+          <canvas id="avatar" width="80" height="80" aria-label="角色像素头像"></canvas>
+        </div>
+        <div>
+          <h2 id="matchName">你的命定仙侣</h2>
+          <span class="chip" id="mbtiChip">MBTI: ----</span>
+          <span class="chip" id="typeChip">类型：--</span>
+          <p id="desc"></p>
+          <p id="fortune"></p>
+          <p id="others" class="tiny"></p>
+        </div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="analysis-box">
+        <h3>命定缘分深度解析</h3>
+        <p id="detailSummary"></p>
+        <p id="detailLove"></p>
+        <p id="detailLanguage"></p>
+        <p id="detailIntimacy"></p>
+        <p id="detailAdvice"></p>
+      </div>
+      <div class="actions">
+        <button id="shareBtn" class="btn" type="button">复制姻缘签文</button>
+      </div>
+      <div id="shareHint" class="share-hint"></div>
+    </section>
+
+    <footer>本测试纯属娱乐，愿你寻得真心人。</footer>
+  </main>
+
+  <script>
+    const DIMENSIONS = [
+      { id: "EI", a: "E", b: "I", label: "能量来源", range: [1, 6] },
+      { id: "TF", a: "T", b: "F", label: "决策方式", range: [7, 12] },
+      { id: "JP", a: "J", b: "P", label: "生活态度", range: [13, 18] },
+      { id: "NS", a: "N", b: "S", label: "价值取向", range: [19, 24] }
+    ];
+
+    const QUESTIONS = [
+      { id: 1, dim: "EI", text: "第一次把 ta 介绍给你的圈子，你更理想的状态是？", options: [
+        { key: "A1", weight: 1, side: "A", text: "我主动暖场，ta 也愿意和大家自然互动。" },
+        { key: "A2", weight: 1, side: "A", text: "ta 会主动和朋友开启话题，把气氛带热。" },
+        { key: "B1", weight: 1, side: "B", text: "我更希望有小范围深聊，ta 能尊重我的慢热。" },
+        { key: "B2", weight: 1, side: "B", text: "我和 ta 先稳住彼此，再按舒适度逐步社交。" }
+      ]},
+      { id: 2, dim: "EI", text: "理想周末约会里，你更期待什么节奏？", options: [
+        { key: "A1", weight: 1, side: "A", text: "一起去热闹场景，边玩边认识新鲜人。", tags: ["time"], intimacy: "playful" },
+        { key: "A2", weight: 1, side: "A", text: "白天社交晚上续摊，ta 偶尔还会准备小惊喜。", tags: ["time", "gifts"], intimacy: "playful" },
+        { key: "B1", weight: 1, side: "B", text: "两个人在家做饭、抱着看电影，慢慢聊心事。", tags: ["acts", "touch", "time"], intimacy: "gentle" },
+        { key: "B2", weight: 1, side: "B", text: "低噪声慢节奏，牵手散步或安静贴贴就很满足。", tags: ["touch", "time"], intimacy: "gentle" }
+      ]},
+      { id: 3, dim: "EI", text: "出门偶遇不熟的熟人时，你更希望你们怎么配合？", options: [
+        { key: "A1", weight: 1, side: "A", text: "我先接话，ta 顺势补充，场面自然不尴尬。" },
+        { key: "A2", weight: 1, side: "A", text: "ta 会主动寒暄几句，让我不用独自撑场。" },
+        { key: "B1", weight: 1, side: "B", text: "礼貌即可，之后我们回到两人聊天状态。" },
+        { key: "B2", weight: 1, side: "B", text: "我希望 ta 能读懂我的社交电量，不强行延长寒暄。" }
+      ]},
+      { id: 4, dim: "EI", text: "有小摩擦时，你更希望沟通发生在？", options: [
+        { key: "A1", weight: 1, side: "A", text: "当场聊开，我说我想法，ta 也即时回应。" },
+        { key: "A2", weight: 1, side: "A", text: "ta 会主动打来电话，把误会尽快讲清楚。" },
+        { key: "B1", weight: 1, side: "B", text: "先各自沉淀，我整理好再和 ta 深聊。" },
+        { key: "B2", weight: 1, side: "B", text: "先文字表达感受，我希望 ta 也认真看完再回复。" }
+      ]},
+      { id: 5, dim: "EI", text: "两人遇到共同难题时，你更偏好的推进方式是？", options: [
+        { key: "A1", weight: 1, side: "A", text: "我倾向拉外部资源，ta 也愿意一起请教他人。" },
+        { key: "A2", weight: 1, side: "A", text: "先广泛收集经验，再和 ta 快速决策。" },
+        { key: "B1", weight: 1, side: "B", text: "我先独立想清楚，再和 ta 深度讨论。" },
+        { key: "B2", weight: 1, side: "B", text: "以我们俩的节奏内化问题，不急着向外求助。" }
+      ]},
+      { id: 6, dim: "EI", text: "旅行中你更期待你和 ta 呈现哪种状态？", options: [
+        { key: "A1", weight: 1, side: "A", text: "一起冲热闹景点，遇见人和故事。" },
+        { key: "A2", weight: 1, side: "A", text: "ta 会主动提议新活动，把旅途带得更有火花。" },
+        { key: "B1", weight: 1, side: "B", text: "慢游深逛，两个人沉浸在彼此和风景里。" },
+        { key: "B2", weight: 1, side: "B", text: "保留独处时间，我希望 ta 也尊重安静需求。" }
+      ]},
+      { id: 7, dim: "TF", text: "当 ta 情绪低落，你最期待彼此的互动是？", options: [
+        { key: "A1", weight: 1, side: "A", text: "我先梳理问题，ta 愿意和我一起找解法。" },
+        { key: "A2", weight: 1, side: "A", text: "ta 会主动说出卡点，我们一起把步骤拆清。" },
+        { key: "B1", weight: 1, side: "B", text: "我先陪伴和倾听，ta 也愿意真实表达感受。" },
+        { key: "B2", weight: 1, side: "B", text: "先情绪修复再谈方案，我希望 ta 被好好接住。" }
+      ]},
+      { id: 8, dim: "TF", text: "面对同居/异地等重大决定，你更想筛选哪类伴侣决策风格？", options: [
+        { key: "A1", weight: 1, side: "A", text: "偏理性型：先算成本收益，再决定是否推进。" },
+        { key: "A2", weight: 1, side: "A", text: "偏结构型：ta 会主动给出方案与时间表，按逻辑协商。" },
+        { key: "B1", weight: 1, side: "B", text: "偏共情型：先确认彼此感受与安全感，再谈落地细节。" },
+        { key: "B2", weight: 1, side: "B", text: "偏感受型：只要关系安心且不互相消耗，就愿意尝试。" }
+      ]},
+      { id: 9, dim: "TF", text: "吵架后你最想收到 ta 怎样的“爱的回应”？", options: [
+        { key: "A1", weight: 1, side: "A", text: "把问题点说清并给方案：\"我们今晚就把它解决。\"", tags: ["acts", "words"], intimacy: "secure" },
+        { key: "A2", weight: 1, side: "A", text: "强势但负责地主导收尾：明确边界并推进修复步骤。", tags: ["acts"], intimacy: "secure" },
+        { key: "B1", weight: 1, side: "B", text: "先把我抱住说\"我在这\"，再慢慢谈分歧。", tags: ["touch", "words"], intimacy: "gentle" },
+        { key: "B2", weight: 1, side: "B", text: "先道歉和安抚情绪，让我确定自己是被偏爱的。", tags: ["words"], intimacy: "gentle" }
+      ]},
+      { id: 10, dim: "TF", text: "复盘一次不愉快约会时，你更希望先处理哪一层？", options: [
+        { key: "A1", weight: 1, side: "A", text: "先还原经过和责任点，避免同类问题重演。" },
+        { key: "A2", weight: 1, side: "A", text: "先对齐事实边界，再谈情绪和补偿。" },
+        { key: "B1", weight: 1, side: "B", text: "先确认彼此有没有被忽略和受伤。" },
+        { key: "B2", weight: 1, side: "B", text: "先把关系温度拉回来，再细谈对错。" }
+      ]},
+      { id: 11, dim: "TF", text: "当 ta 在共同计划里反复拖延，你理想的沟通是？", options: [
+        { key: "A1", weight: 1, side: "A", text: "我会明确影响和节点，希望 ta 执行到位。" },
+        { key: "A2", weight: 1, side: "A", text: "任务拆细分工清楚，靠规则把进度拉齐。" },
+        { key: "B1", weight: 1, side: "B", text: "ta 会主动说清自己卡点，再和我一起调节奏。" },
+        { key: "B2", weight: 1, side: "B", text: "先给理解和安全感，再约定现实可行的节奏。" }
+      ]},
+      { id: 12, dim: "TF", text: "你最心动的“被爱沟通方式”更像哪种？", options: [
+        { key: "A1", weight: 1, side: "A", text: "理性守护型：ta 会替你把复杂问题拆开，护你不乱。", tags: ["acts"], intimacy: "secure" },
+        { key: "A2", weight: 1, side: "A", text: "主导决断型：关键时刻 ta 站出来定调并承担后果。", tags: ["acts"], intimacy: "secure" },
+        { key: "B1", weight: 1, side: "B", text: "共情陪伴型：先把你情绪接住，再一起走出困境。", tags: ["time", "words"], intimacy: "gentle" },
+        { key: "B2", weight: 1, side: "B", text: "偏爱确认型：会反复用行动和话语让你确信\"你最重要\"。", tags: ["words", "acts"], intimacy: "passion" }
+      ]},
+      { id: 13, dim: "JP", text: "出游前，你对你和 ta 的准备分工更期待？", options: [
+        { key: "A1", weight: 1, side: "A", text: "我做主计划，ta 按节点配合执行。" },
+        { key: "A2", weight: 1, side: "A", text: "ta 会主动把订票订房和备选方案先安排好。" },
+        { key: "B1", weight: 1, side: "B", text: "先有大方向就够，细节留给旅途现场。" },
+        { key: "B2", weight: 1, side: "B", text: "我希望 ta 也能享受即兴，不被行程绑住。" }
+      ]},
+      { id: 14, dim: "JP", text: "同住后你最希望你和 ta 的日常秩序是？", options: [
+        { key: "A1", weight: 1, side: "A", text: "规则清楚、分工稳定，谁都不内耗。" },
+        { key: "A2", weight: 1, side: "A", text: "固定整理和复盘，让家一直在可控状态。" },
+        { key: "B1", weight: 1, side: "B", text: "保持生活弹性，舒服比完美整齐更重要。" },
+        { key: "B2", weight: 1, side: "B", text: "我们按当下状态微调，不把彼此卡死在规则里。" }
+      ]},
+      { id: 15, dim: "JP", text: "准备纪念日时，你更希望你和 ta 如何配合？", options: [
+        { key: "A1", weight: 1, side: "A", text: "提前拆任务执行，我和 ta 按计划各自完成。", tags: ["acts"], intimacy: "secure" },
+        { key: "A2", weight: 1, side: "A", text: "ta 会主动准备礼物和流程，把仪式感做扎实。", tags: ["gifts", "acts"], intimacy: "secure" },
+        { key: "B1", weight: 1, side: "B", text: "留点临场灵感空间，惊喜和调情自然发生。", tags: ["gifts", "touch"], intimacy: "playful" },
+        { key: "B2", weight: 1, side: "B", text: "看当天氛围调整，可能是烛光晚餐也可能是亲密夜聊。", tags: ["time", "touch"], intimacy: "playful" }
+      ]},
+      { id: 16, dim: "JP", text: "关系中你最怕你和 ta 落入哪种失衡？", options: [
+        { key: "A1", weight: 1, side: "A", text: "无预警改计划，导致彼此一直救火。" },
+        { key: "A2", weight: 1, side: "A", text: "关键安排反复变动，信任感被消耗。" },
+        { key: "B1", weight: 1, side: "B", text: "每次约会都过于流程化，没了心动感。" },
+        { key: "B2", weight: 1, side: "B", text: "规则太满，关系像项目管理而不是恋爱。" }
+      ]},
+      { id: 17, dim: "JP", text: "建立共同习惯时，你最期待 ta 给你的支持方式是？", options: [
+        { key: "A1", weight: 1, side: "A", text: "固定表达爱意：早晚安、拥抱、约会都能稳定兑现。", tags: ["words", "touch", "time"], intimacy: "secure" },
+        { key: "A2", weight: 1, side: "A", text: "按周目标推进，连亲密时间也会一起规划。", tags: ["acts", "time"], intimacy: "secure" },
+        { key: "B1", weight: 1, side: "B", text: "状态来了就自然靠近，牵手、亲吻、拥抱更看感觉。", tags: ["touch"], intimacy: "passion" },
+        { key: "B2", weight: 1, side: "B", text: "允许起伏和弹性，在彼此同意下探索更有情趣的相处。", tags: ["touch", "time"], intimacy: "playful" }
+      ]},
+      { id: 18, dim: "JP", text: "长期关系里，你更偏好哪类伴侣生活节奏？", options: [
+        { key: "A1", weight: 1, side: "A", text: "计划执行型：有路线图和里程碑，承诺稳定兑现。" },
+        { key: "A2", weight: 1, side: "A", text: "秩序管理型：ta 会主动规划关键决策，降低不确定性。" },
+        { key: "B1", weight: 1, side: "B", text: "弹性探索型：能拥抱变化，愿意边试边调。" },
+        { key: "B2", weight: 1, side: "B", text: "自由呼吸型：不僵化控场，保留即兴与调整空间。" }
+      ]},
+      { id: 19, dim: "NS", text: "聊未来时，你更想筛选哪类伴侣价值观？", options: [
+        { key: "A1", weight: 1, side: "A", text: "理想共鸣型：先对齐意义感与长期愿景。" },
+        { key: "A2", weight: 1, side: "A", text: "成长驱动型：愿景同频优先，路径可以一起探索。" },
+        { key: "B1", weight: 1, side: "B", text: "现实稳健型：先把收入、居住与责任谈清楚。" },
+        { key: "B2", weight: 1, side: "B", text: "务实建设型：先打好生活地基，再逐步升级梦想。" }
+      ]},
+      { id: 20, dim: "NS", text: "当现实压力冲进恋爱（家人、距离、工作）时，你希望 ta 怎么爱你？", options: [
+        { key: "A1", weight: 1, side: "A", text: "为共同信念硬刚现实：明确站队\"我们一起扛\"。" },
+        { key: "A2", weight: 1, side: "A", text: "主动对外表态与争取，把关系放在优先级前列。" },
+        { key: "B1", weight: 1, side: "B", text: "先把现实盘面稳住，再一步步推进关系目标。" },
+        { key: "B2", weight: 1, side: "B", text: "用长期可执行方案守住爱，而不是靠一时热血。" }
+      ]},
+      { id: 21, dim: "NS", text: "你最想要的伴侣“人生驱动力”更像哪种？", options: [
+        { key: "A1", weight: 1, side: "A", text: "意义驱动型：做决定先问“这是否配得上我们的信念”。" },
+        { key: "A2", weight: 1, side: "A", text: "燃烧型主导者：会主动拉着你向更大理想冲刺。" },
+        { key: "B1", weight: 1, side: "B", text: "结果驱动型：做决定先看“是否稳定、是否可落地”。" },
+        { key: "B2", weight: 1, side: "B", text: "保障型守护者：优先守住现实安全感与生活质量。" }
+      ]},
+      { id: 22, dim: "NS", text: "如果只能选一个，你更看重伴侣哪种核心吸引力？", options: [
+        { key: "A1", weight: 1, side: "A", text: "灵魂共鸣力：聊理想、信念、未来会持续心动。", tags: ["words", "time"], intimacy: "gentle" },
+        { key: "A2", weight: 1, side: "A", text: "浪漫欲望力：精神同频也重视性吸引与身体默契。", tags: ["touch"], intimacy: "passion" },
+        { key: "B1", weight: 1, side: "B", text: "生活执行力：ta 能把计划、责任和日常都做扎实。", tags: ["acts"], intimacy: "secure" },
+        { key: "B2", weight: 1, side: "B", text: "现实承托力：亲密频率可协商、边界清晰且长期稳定。", tags: ["touch", "acts"], intimacy: "secure" }
+      ]},
+      { id: 23, dim: "NS", text: "面对“传统与自我”冲突时，你更希望伴侣站在哪一侧？", options: [
+        { key: "A1", weight: 1, side: "A", text: "价值革新侧：敢挑战不合理传统，优先守护真实自我。" },
+        { key: "A2", weight: 1, side: "A", text: "强势护短侧：ta 会主动替你挡外界压力，明确表态护你。" },
+        { key: "B1", weight: 1, side: "B", text: "秩序稳态侧：先遵循成熟路径，降低外部摩擦和风险。" },
+        { key: "B2", weight: 1, side: "B", text: "务实调和侧：在现有框架内优化，避免关系剧烈震荡。" }
+      ]},
+      { id: 24, dim: "NS", text: "你理想中的伴侣最终应该成为你哪一种“人生拍档”？", options: [
+        { key: "A1", weight: 1, side: "A", text: "信念共创拍档：一起做有意义的事，彼此点燃前路。", tags: ["time", "words"], intimacy: "gentle" },
+        { key: "A2", weight: 1, side: "A", text: "主导冲锋拍档：ta 会主动牵你向前，也愿热烈表达爱与欲望。", tags: ["touch", "words"], intimacy: "passion" },
+        { key: "B1", weight: 1, side: "B", text: "生活经营拍档：把家、财务、责任都稳稳经营起来。", tags: ["acts"], intimacy: "secure" },
+        { key: "B2", weight: 1, side: "B", text: "现实守护拍档：在清晰同意和边界下，长期稳定又亲密。", tags: ["touch", "acts"], intimacy: "secure" }
+      ]}
+    ];
+
+    const TYPE_MAP = {
+      ETJN: { main: "聂明玦", others: [] },
+      ETJS: { main: "江澄", others: ["金凌", "虞紫鸢", "温若寒"] },
+      ETPN: { main: "魏无羡", others: [] },
+      ETPS: { main: "蓝景仪", others: ["薛洋"] },
+      EFJN: { main: "蓝曦臣", others: [] },
+      EFJS: { main: "金光瑶", others: [] },
+      EFPN: { main: "欧阳子真", others: [] },
+      EFPS: { main: "阿箐", others: [] },
+      ITJN: { main: "宋岚", others: [] },
+      ITJS: { main: "蓝启仁", others: [] },
+      ITPN: { main: "晓星尘", others: ["抱山散人"] },
+      ITPS: { main: "苏涉", others: [] },
+      IFJN: { main: "蓝忘机", others: [] },
+      IFJS: { main: "蓝思追", others: ["江厌离", "绵绵"] },
+      IFPN: { main: "温情", others: ["江枫眠"] },
+      IFPS: { main: "温宁", others: ["聂怀桑"] }
+    };
+
+    const CHARACTERS = {
+      "聂明玦": { desc: "聂明玦：刚正果决，护短护道，愿为你劈开迷雾。", fortune: "姻缘签：剑意如山，与你并肩时，风雨皆可平。", hair: "#232628", robe: "#4f5f45", accent: "#89a367", skin: "#f7d8b5" },
+      "江澄": { desc: "江澄：锋芒与责任并存，嘴硬心软，认定便不放手。", fortune: "姻缘签：紫电绕腕，情深不露，却最是长情。", hair: "#1f2329", robe: "#5f4c8c", accent: "#8f78c4", skin: "#f7d6b3" },
+      "金凌": { desc: "金凌：傲气少年，心性炽烈，护你时从不犹豫。", fortune: "姻缘签：少年意气，终会在你面前化成温柔。", hair: "#2a2a2a", robe: "#c19b38", accent: "#f3d976", skin: "#f8d8b9" },
+      "虞紫鸢": { desc: "虞紫鸢：雷厉风行，爱憎分明，护你便是护到底。", fortune: "姻缘签：紫光如刃，替你斩尽不平。", hair: "#1d1b22", robe: "#6a3f80", accent: "#b089c6", skin: "#f0ceb0" },
+      "温若寒": { desc: "温若寒：掌控欲极强，城府深沉，偏偏只对你偏爱。", fortune: "姻缘签：烈焰不熄，偏把柔情留给你。", hair: "#2b1d1d", robe: "#8b2c24", accent: "#d68a5d", skin: "#efc4a3" },
+      "魏无羡": { desc: "魏无羡：天性洒脱，机敏有趣，陪你把人间走成江湖。", fortune: "姻缘签：笛声起处，千灯可渡，你我同归。", hair: "#202228", robe: "#303845", accent: "#bc3c38", skin: "#f8d7b8" },
+      "蓝景仪": { desc: "蓝景仪：嘴快心直，鲜活可爱，热闹日子总有他。", fortune: "姻缘签：笑闹之间，最真心的人已在眼前。", hair: "#232b33", robe: "#6d8ea8", accent: "#cadce9", skin: "#f4d3b1" },
+      "薛洋": { desc: "薛洋：危险与孩子气并存，偏执又黏人。", fortune: "姻缘签：糖果甜苦参半，偏偏你是解药。", hair: "#151618", robe: "#3f3f43", accent: "#e2e2e2", skin: "#f0c7a5" },
+      "蓝曦臣": { desc: "蓝曦臣：温雅通透，善解人意，与你如春风细雨。", fortune: "姻缘签：清风朗月，与你对望便是归处。", hair: "#242a30", robe: "#93acc0", accent: "#dfe8f2", skin: "#f5d8bd" },
+      "金光瑶": { desc: "金光瑶：心思缜密，擅于周旋，只把柔软交给你。", fortune: "姻缘签：笑意藏锋，却把真心安放在你掌心。", hair: "#2a2620", robe: "#b88634", accent: "#f0d58d", skin: "#efc9a8" },
+      "欧阳子真": { desc: "欧阳子真：温柔活泼，心怀善意，与他相处总是轻松。", fortune: "姻缘签：春日新芽，与你并肩，日日生欢。", hair: "#2c2a2a", robe: "#7ea36a", accent: "#c7e2a8", skin: "#f6d9bc" },
+      "阿箐": { desc: "阿箐：机灵灵动，嘴上不饶人，心却暖得很。", fortune: "姻缘签：小灯一盏，照你夜路不孤。", hair: "#27242e", robe: "#4b7a66", accent: "#89c0a7", skin: "#efc9ad" },
+      "宋岚": { desc: "宋岚：冷峻寡言，守诺重义，陪伴是他最深的誓言。", fortune: "姻缘签：霜刃不言，却为你留一寸温。", hair: "#1f2327", robe: "#4d5566", accent: "#a6b2c8", skin: "#eec9a7" },
+      "蓝启仁": { desc: "蓝启仁：守礼持正，原则清晰，稳稳托住你的日常。", fortune: "姻缘签：规矩有度，情意有温。", hair: "#555b66", robe: "#7f93a6", accent: "#dde5ee", skin: "#f3d3b4" },
+      "晓星尘": { desc: "晓星尘：清正温和，悲悯众生，也会温柔注视你。", fortune: "姻缘签：拂尘轻落，愿与你共守人间善念。", hair: "#d8d8de", robe: "#eef2f7", accent: "#90a6c1", skin: "#f4dcc4" },
+      "抱山散人": { desc: "抱山散人：超然通达，心怀天下，也愿听你细语。", fortune: "姻缘签：山高路远，有你便有归心。", hair: "#f0f0f0", robe: "#c7d0dd", accent: "#9ab4c6", skin: "#f3ddc8" },
+      "苏涉": { desc: "苏涉：敏感要强，执念深重，认定后会拼命靠近。", fortune: "姻缘签：偏执成线，终缠成缘。", hair: "#2f3138", robe: "#6c6f86", accent: "#b8bcd1", skin: "#eec5a1" },
+      "蓝忘机": { desc: "蓝忘机：端方雅正，深情专一，与你琴瑟和鸣。", fortune: "姻缘签：弦音不绝，情意自长。", hair: "#1e2127", robe: "#b7c6d5", accent: "#f7fbff", skin: "#f8dbbf" },
+      "蓝思追": { desc: "蓝思追：温润克制，体贴稳妥，与你相处如春水。", fortune: "姻缘签：少年清光，照你岁岁安然。", hair: "#23282f", robe: "#9bb4c8", accent: "#edf3fa", skin: "#f7d7b8" },
+      "江厌离": { desc: "江厌离：柔和坚韧，善解人意，给你最安稳的偏爱。", fortune: "姻缘签：莲香不语，最能抚平尘劳。", hair: "#2a2422", robe: "#c993ab", accent: "#f5d9e6", skin: "#f0ceb0" },
+      "绵绵": { desc: "绵绵：真诚果敢，温柔中带锋芒。", fortune: "姻缘签：一诺千金，携手不负。", hair: "#3a2e2b", robe: "#c6a074", accent: "#f0d9b2", skin: "#f1cfb4" },
+      "温情": { desc: "温情：理智清醒，心有大义，也会把温柔藏在细节里。", fortune: "姻缘签：药香微苦，回甘却最长。", hair: "#2b1f20", robe: "#8d4f4a", accent: "#d7a090", skin: "#eac0a0" },
+      "江枫眠": { desc: "江枫眠：温和沉稳，包容通透，能给你长久的安心。", fortune: "姻缘签：流水有情，与君共守烟火。", hair: "#2a2a2e", robe: "#6879a2", accent: "#c2cde8", skin: "#f2cfad" },
+      "温宁": { desc: "温宁：赤诚安静，善良坚定，会默默守护你。", fortune: "姻缘签：沉默如山，却把你放在心尖。", hair: "#1f2024", robe: "#7e5f52", accent: "#b89b8b", skin: "#ecc8a6" },
+      "聂怀桑": { desc: "聂怀桑：看似散漫，实则细腻聪明，懂你每个小情绪。", fortune: "姻缘签：扇面轻摇，风月与谋，都向你而来。", hair: "#23262d", robe: "#6a7d58", accent: "#bfd2a9", skin: "#f3d2b3" }
+    };
+
+    const DETAIL_TEXT = {
+      E: "你在关系中偏主动，擅长把氛围点亮，也愿意带着对方去见更大的世界。",
+      I: "你在关系中偏沉静，重视高质量陪伴，往往用稳定和专注表达深情。",
+      T: "你爱得清醒，习惯把问题讲明白，能在情绪波动时守住理性底盘。",
+      F: "你爱得有温度，情绪共鸣强，能敏锐察觉伴侣的需要与微妙变化。",
+      J: "你更重承诺与秩序，愿意把未来落成计划，让关系拥有可依靠的节奏。",
+      P: "你更重灵活与新鲜感，善于把日常过成惊喜，也能给关系留出生长空间。",
+      N: "你追求精神同频和意义感，渴望并肩成长，不只停在表面契合。",
+      S: "你重视现实可持续，善于把爱落实到生活细节，让关系稳定长久。"
+    };
+
+    const DIM_ADVICE = {
+      EI: "建议：外放和安静都很珍贵，定期约会 + 独处回血并行，会更舒服。",
+      TF: "建议：先共情再解决问题，或先讲逻辑再补情绪，能减少误会。",
+      JP: "建议：把“计划”与“即兴”分区，日程有框架，细节给弹性。",
+      NS: "建议：理想和现实都要落地，愿景要有，日常也要稳。"
+    };
+
+    const LOVE_LANGUAGE_LABELS = {
+      words: "肯定言语",
+      acts: "服务行动",
+      gifts: "礼物心意",
+      time: "高质量陪伴",
+      touch: "身体接触"
+    };
+
+    const INTIMACY_LABELS = {
+      gentle: "温柔黏合型",
+      passion: "热烈欲望型",
+      secure: "稳定安心型",
+      playful: "浪漫情趣型"
+    };
+
+    const quizForm = document.getElementById("quizForm");
+    const questionCard = document.getElementById("questionCard");
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const message = document.getElementById("message");
+    const resultBox = document.getElementById("result");
+    const avatarCanvas = document.getElementById("avatar");
+    const shareBtn = document.getElementById("shareBtn");
+    const shareHint = document.getElementById("shareHint");
+
+    let currentIndex = 0;
+    const answers = Array(QUESTIONS.length).fill(null);
+    let lastResultText = "";
+
+    function answeredCount() {
+      return answers.filter((x) => x !== null).length;
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const selected = answers[currentIndex];
+      const dim = DIMENSIONS.find((d) => d.id === q.dim);
+      questionCard.innerHTML = `
+        <div class="q-head">第 ${q.id} 题 · 维度 ${dim.a}/${dim.b}（${dim.label}）</div>
+        <div class="q-title">${q.text}</div>
+        <div class="options">
+          ${q.options.map((op, i) => `
+            <div>
+              <input id="q${q.id}_${i}" type="radio" name="q${q.id}" value="${i}" ${selected === i ? "checked" : ""}>
+              <label class="opt" for="q${q.id}_${i}">${op.text}</label>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      questionCard.querySelectorAll("input[type='radio']").forEach((input) => {
+        input.addEventListener("change", () => {
+          answers[currentIndex] = Number(input.value);
+          updateUI();
+          message.textContent = "";
+        });
+      });
+    }
+
+    function updateUI() {
+      const done = answeredCount();
+      progressText.textContent = `第 ${currentIndex + 1} / ${QUESTIONS.length} 题 · 已完成 ${done} 题`;
+      progressFill.style.width = `${Math.round((done / QUESTIONS.length) * 100)}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === QUESTIONS.length - 1 || answers[currentIndex] === null;
+      submitBtn.disabled = done !== QUESTIONS.length;
+      if (done === QUESTIONS.length) {
+        message.textContent = "全部完成，可直接查看姻缘笺。";
+      }
+    }
+
+    function calcScores() {
+      const scores = { E: 0, I: 0, T: 0, F: 0, J: 0, P: 0, N: 0, S: 0 };
+      QUESTIONS.forEach((q, idx) => {
+        const choiceIndex = answers[idx];
+        if (choiceIndex === null) return;
+        const choice = q.options[choiceIndex];
+        const d = DIMENSIONS.find((x) => x.id === q.dim);
+        const letter = choice.side === "A" ? d.a : d.b;
+        scores[letter] += choice.weight;
+      });
+      return scores;
+    }
+
+    function calcLoveAndIntimacy() {
+      const love = { words: 0, acts: 0, gifts: 0, time: 0, touch: 0 };
+      const intimacy = { gentle: 0, passion: 0, secure: 0, playful: 0 };
+
+      QUESTIONS.forEach((q, idx) => {
+        const choiceIndex = answers[idx];
+        if (choiceIndex === null) return;
+        const choice = q.options[choiceIndex];
+
+        if (Array.isArray(choice.tags)) {
+          choice.tags.forEach((tag) => {
+            if (love[tag] !== undefined) love[tag] += 1;
+          });
+        }
+        if (choice.intimacy && intimacy[choice.intimacy] !== undefined) {
+          intimacy[choice.intimacy] += 1;
+        }
+      });
+
+      const loveSorted = Object.entries(love).sort((a, b) => b[1] - a[1]);
+      const intimacySorted = Object.entries(intimacy).sort((a, b) => b[1] - a[1]);
+      return {
+        topLove1: loveSorted[0][0],
+        topLove2: loveSorted[1][0],
+        topIntimacy: intimacySorted[0][0]
+      };
+    }
+
+    function chooseLetter(scores, a, b) {
+      return scores[a] >= scores[b] ? a : b;
+    }
+
+    function computeType(scores) {
+      return [
+        chooseLetter(scores, "E", "I"),
+        chooseLetter(scores, "T", "F"),
+        chooseLetter(scores, "J", "P"),
+        chooseLetter(scores, "N", "S")
+      ].join("");
+    }
+
+    function renderBars(scores) {
+      const bars = document.getElementById("bars");
+      bars.innerHTML = "";
+      DIMENSIONS.forEach((d) => {
+        const total = scores[d.a] + scores[d.b];
+        const leftPct = total ? Math.round((scores[d.a] / total) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div>${d.a}/${d.b} · ${d.label}</div>
+          <div class="track"><div class="fill" style="width:${leftPct}%;"></div></div>
+          <div>${d.a} ${scores[d.a]} : ${scores[d.b]} ${d.b}</div>
+        `;
+        bars.appendChild(row);
+      });
+    }
+
+    function getIntensityText(aScore, bScore) {
+      const diff = Math.abs(aScore - bScore);
+      if (diff >= 4) return "倾向非常明确";
+      if (diff >= 2) return "倾向较明显";
+      return "倾向相对均衡";
+    }
+
+    function buildDetailedInterpretation(type, scores, role, loveProfile) {
+      const l0 = type[0], l1 = type[1], l2 = type[2], l3 = type[3];
+      const d1 = DETAIL_TEXT[l0];
+      const d2 = DETAIL_TEXT[l1];
+      const d3 = DETAIL_TEXT[l2];
+      const d4 = DETAIL_TEXT[l3];
+
+      const ei = getIntensityText(scores.E, scores.I);
+      const tf = getIntensityText(scores.T, scores.F);
+      const jp = getIntensityText(scores.J, scores.P);
+      const ns = getIntensityText(scores.N, scores.S);
+
+      const summary = `你的核心类型是 ${type}，匹配角色「${role}」。你在四维中的画像是：${d1}${d2}${d3}${d4}`;
+      const love = `情感节奏：E/I（${ei}）、T/F（${tf}）、J/P（${jp}）、N/S（${ns}）。你适合“价值观对齐 + 节奏可协商”的关系模式，既要被理解，也要被认真对待。`;
+      const language = `爱的语言偏好：你最吃「${LOVE_LANGUAGE_LABELS[loveProfile.topLove1]}」，次偏好「${LOVE_LANGUAGE_LABELS[loveProfile.topLove2]}」。你更容易在这些方式里感到被爱。`;
+      const intimacy = `亲密风格：你更偏「${INTIMACY_LABELS[loveProfile.topIntimacy]}」。你会在清晰同意与边界下，更看重身体亲近、情绪连接与关系温度的匹配。`;
+      const advice = `${DIM_ADVICE.EI} ${DIM_ADVICE.TF} ${DIM_ADVICE.JP} ${DIM_ADVICE.NS}`;
+      return { summary, love, language, intimacy, advice };
+    }
+
+    function showResult() {
+      if (answeredCount() !== QUESTIONS.length) {
+        message.textContent = "请先完成全部 24 题，再查看姻缘笺。";
+        return;
+      }
+
+      const scores = calcScores();
+      const loveProfile = calcLoveAndIntimacy();
+      const type = computeType(scores);
+      const map = TYPE_MAP[type];
+      const profile = CHARACTERS[map.main];
+      const detail = buildDetailedInterpretation(type, scores, map.main, loveProfile);
+
+      document.getElementById("matchName").textContent = `你的命定仙侣：${map.main}`;
+      document.getElementById("mbtiChip").textContent = `MBTI: ${type}`;
+      document.getElementById("typeChip").textContent = `类型：${type[0]}-${type[1]}-${type[2]}-${type[3]}`;
+      document.getElementById("desc").textContent = profile.desc;
+      document.getElementById("fortune").textContent = profile.fortune;
+      document.getElementById("others").textContent = map.others.length
+        ? `同类型亦有：${map.others.join("、")}`
+        : "同类型亦有：暂无";
+      document.getElementById("detailSummary").textContent = detail.summary;
+      document.getElementById("detailLove").textContent = detail.love;
+      document.getElementById("detailLanguage").textContent = detail.language;
+      document.getElementById("detailIntimacy").textContent = detail.intimacy;
+      document.getElementById("detailAdvice").textContent = detail.advice;
+
+      drawCharacterAvatar(map.main);
+      renderBars(scores);
+      resultBox.classList.add("show");
+      resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      lastResultText = `我的命定仙侣测试结果：${type}，匹配角色「${map.main}」。${profile.fortune} 本测试纯属娱乐，愿你寻得真心人。`;
+      shareHint.textContent = "";
+      message.textContent = "";
+    }
+
+    function resetQuiz() {
+      for (let i = 0; i < answers.length; i++) answers[i] = null;
+      currentIndex = 0;
+      message.textContent = "";
+      shareHint.textContent = "";
+      resultBox.classList.remove("show");
+      renderQuestion();
+      updateUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function createPainterContext(canvas) {
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      const px = 5;
+      function pixel(x, y, c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x * px, y * px, px, px);
+      }
+      function rect(x, y, w, h, c) {
+        for (let yy = y; yy < y + h; yy++) {
+          for (let xx = x; xx < x + w; xx++) pixel(xx, yy, c);
+        }
+      }
+      function clear(c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      return { ctx, pixel, rect, clear };
+    }
+
+    function drawBase(p, cfg) {
+      p.clear("#efe6d6");
+      p.rect(0, 0, 16, 2, "#cfdfd3");
+      p.rect(0, 14, 16, 2, "#d2c2ad");
+      p.rect(3, 3, 10, 7, cfg.hair);
+      p.rect(4, 5, 8, 6, cfg.skin);
+      p.rect(4, 11, 8, 4, cfg.robe);
+      p.pixel(6, 7, "#2a1c16");
+      p.pixel(9, 7, "#2a1c16");
+      p.pixel(7, 8, "#d79999");
+      p.pixel(8, 8, "#d79999");
+      p.rect(2, 12, 2, 3, cfg.robe);
+      p.rect(12, 12, 2, 3, cfg.robe);
+    }
+    function addHeadband(p, color) { p.rect(4, 5, 8, 1, color); }
+    function addRibbon(p, color) { p.rect(3, 4, 2, 1, color); p.rect(11, 4, 2, 1, color); }
+    function addCollar(p, color) { p.pixel(7, 11, color); p.pixel(8, 11, color); p.pixel(6, 12, color); p.pixel(9, 12, color); }
+    function addMark(p, color) { p.pixel(7, 6, color); p.pixel(8, 6, color); }
+    function addBangs(p, color) { p.pixel(6, 5, color); p.pixel(9, 5, color); p.pixel(7, 6, color); p.pixel(8, 6, color); }
+    function addHat(p, color) { p.rect(3, 2, 10, 2, color); p.rect(2, 3, 12, 1, color); }
+    function addPin(p, color) { p.pixel(11, 6, color); p.pixel(10, 6, color); }
+    function addPendant(p, color) { p.pixel(8, 13, color); p.pixel(8, 14, color); }
+    function addPatch(p, color) { p.rect(5, 7, 2, 1, color); }
+
+    function paintNieMingjue(p) { drawBase(p, CHARACTERS["聂明玦"]); addCollar(p, "#a7c487"); }
+    function paintJiangCheng(p) { drawBase(p, CHARACTERS["江澄"]); addRibbon(p, "#8b71bf"); addCollar(p, "#d5c8f5"); }
+    function paintJinLing(p) { drawBase(p, CHARACTERS["金凌"]); addHeadband(p, "#f5db88"); addPendant(p, "#efd78c"); }
+    function paintYuZiyuan(p) { drawBase(p, CHARACTERS["虞紫鸢"]); addRibbon(p, "#ab7bc2"); addPatch(p, "#6a3f80"); }
+    function paintWenRuohan(p) { drawBase(p, CHARACTERS["温若寒"]); addHat(p, "#5f1f1b"); addMark(p, "#f0a16f"); }
+    function paintWeiWuxian(p) { drawBase(p, CHARACTERS["魏无羡"]); addRibbon(p, "#cb3f3a"); addBangs(p, "#15161a"); }
+    function paintLanJingyi(p) { drawBase(p, CHARACTERS["蓝景仪"]); addHeadband(p, "#d8e6ef"); addCollar(p, "#f1f7ff"); }
+    function paintXueYang(p) { drawBase(p, CHARACTERS["薛洋"]); addPatch(p, "#0f1013"); addPendant(p, "#f3f3f3"); }
+    function paintLanXichen(p) { drawBase(p, CHARACTERS["蓝曦臣"]); addHeadband(p, "#eef5fd"); addPin(p, "#9ab4ca"); }
+    function paintJinGuangyao(p) { drawBase(p, CHARACTERS["金光瑶"]); addHeadband(p, "#e9d38b"); addMark(p, "#dca04d"); }
+    function paintOuyangZizhen(p) { drawBase(p, CHARACTERS["欧阳子真"]); addRibbon(p, "#a6d185"); addCollar(p, "#e2f1cd"); }
+    function paintAQing(p) { drawBase(p, CHARACTERS["阿箐"]); addRibbon(p, "#8ac4ad"); addPendant(p, "#bfe8d5"); }
+    function paintSongLan(p) { drawBase(p, CHARACTERS["宋岚"]); addHeadband(p, "#a7b3c9"); addCollar(p, "#d0d9ea"); }
+    function paintLanQiren(p) { drawBase(p, CHARACTERS["蓝启仁"]); addHeadband(p, "#f1f7ff"); addBangs(p, "#7d8591"); }
+    function paintXiaoXingchen(p) { drawBase(p, CHARACTERS["晓星尘"]); addHeadband(p, "#fefefe"); addMark(p, "#9ab5cf"); }
+    function paintBaoshanSanren(p) { drawBase(p, CHARACTERS["抱山散人"]); addHat(p, "#d9dfe8"); addPin(p, "#8ab1c3"); }
+    function paintSuShe(p) { drawBase(p, CHARACTERS["苏涉"]); addHeadband(p, "#c6cde0"); addCollar(p, "#e2e6f3"); }
+    function paintLanWangji(p) { drawBase(p, CHARACTERS["蓝忘机"]); addHeadband(p, "#ffffff"); addMark(p, "#cad8e8"); }
+    function paintLanSizhui(p) { drawBase(p, CHARACTERS["蓝思追"]); addHeadband(p, "#f4f8ff"); addRibbon(p, "#b5c8da"); }
+    function paintJiangYanli(p) { drawBase(p, CHARACTERS["江厌离"]); addRibbon(p, "#e2b2c7"); addCollar(p, "#f8e3ec"); }
+    function paintMianmian(p) { drawBase(p, CHARACTERS["绵绵"]); addRibbon(p, "#d7b48c"); addPin(p, "#f0ddc5"); }
+    function paintWenQing(p) { drawBase(p, CHARACTERS["温情"]); addMark(p, "#cb8d80"); addCollar(p, "#e4b8a8"); }
+    function paintJiangFengmian(p) { drawBase(p, CHARACTERS["江枫眠"]); addHeadband(p, "#d9e2f3"); addCollar(p, "#b7c4df"); }
+    function paintWenNing(p) { drawBase(p, CHARACTERS["温宁"]); addPatch(p, "#2a1f1c"); addRibbon(p, "#c6aa97"); }
+    function paintNieHuaisang(p) { drawBase(p, CHARACTERS["聂怀桑"]); addHat(p, "#4f603f"); addPin(p, "#d6e6c3"); }
+
+    const avatarPainters = {
+      "聂明玦": paintNieMingjue, "江澄": paintJiangCheng, "金凌": paintJinLing, "虞紫鸢": paintYuZiyuan, "温若寒": paintWenRuohan,
+      "魏无羡": paintWeiWuxian, "蓝景仪": paintLanJingyi, "薛洋": paintXueYang, "蓝曦臣": paintLanXichen, "金光瑶": paintJinGuangyao,
+      "欧阳子真": paintOuyangZizhen, "阿箐": paintAQing, "宋岚": paintSongLan, "蓝启仁": paintLanQiren, "晓星尘": paintXiaoXingchen,
+      "抱山散人": paintBaoshanSanren, "苏涉": paintSuShe, "蓝忘机": paintLanWangji, "蓝思追": paintLanSizhui, "江厌离": paintJiangYanli,
+      "绵绵": paintMianmian, "温情": paintWenQing, "江枫眠": paintJiangFengmian, "温宁": paintWenNing, "聂怀桑": paintNieHuaisang
+    };
+
+    function drawCharacterAvatar(name) {
+      const painter = createPainterContext(avatarCanvas);
+      if (avatarPainters[name]) avatarPainters[name](painter);
+      else drawBase(painter, { hair: "#2b2b2b", robe: "#888", accent: "#aaa", skin: "#f3d3b2" });
+      painter.ctx.strokeStyle = "#31473f";
+      painter.ctx.lineWidth = 2;
+      painter.ctx.strokeRect(1, 1, 78, 78);
+    }
+
+    function initDecorCanvas() {
+      const canvas = document.getElementById("decorCanvas");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      function pixelShape(x, y, color, pts, s) {
+        ctx.fillStyle = color;
+        pts.forEach(([px, py]) => ctx.fillRect(x + px * s, y + py * s, s, s));
+      }
+      const cloud = [[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[4,2],[1,3],[2,3],[3,3]];
+      const crane = [[2,0],[3,0],[1,1],[4,1],[2,2],[3,2],[1,3],[4,3],[0,4],[5,4]];
+      const lotus = [[2,0],[1,1],[2,1],[3,1],[0,2],[2,2],[4,2],[1,3],[3,3],[2,4]];
+      for (let i = 0; i < 18; i++) {
+        const x = Math.random() * (window.innerWidth - 60);
+        const y = Math.random() * (window.innerHeight - 60);
+        const s = 3 + Math.floor(Math.random() * 2);
+        if (i % 3 === 0) pixelShape(x, y, "#7ea193", cloud, s);
+        if (i % 3 === 1) pixelShape(x, y, "#9aafc0", crane, s);
+        if (i % 3 === 2) pixelShape(x, y, "#c89ea3", lotus, s);
+      }
+    }
+
+    function initPetals() {
+      const layer = document.getElementById("petals");
+      layer.innerHTML = "";
+      for (let i = 0; i < 14; i++) {
+        const p = document.createElement("span");
+        p.className = "petal";
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.animationDuration = `${8 + Math.random() * 7}s`;
+        p.style.animationDelay = `${Math.random() * 8}s`;
+        p.style.opacity = `${0.35 + Math.random() * 0.45}`;
+        p.style.transform = `scale(${0.7 + Math.random() * 0.9})`;
+        layer.appendChild(p);
+      }
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderQuestion();
+        updateUI();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (answers[currentIndex] === null) {
+        message.textContent = "请选择当前题目后再前进。";
+        return;
+      }
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+        updateUI();
+      }
+    });
+
+    submitBtn.addEventListener("click", showResult);
+    resetBtn.addEventListener("click", resetQuiz);
+
+    shareBtn.addEventListener("click", async () => {
+      if (!lastResultText) return;
+      try {
+        await navigator.clipboard.writeText(lastResultText);
+        shareHint.textContent = "已复制签文，可发给好友一起测。";
+      } catch (err) {
+        shareHint.textContent = "复制失败，请手动复制签文。";
+      }
+    });
+
+    renderQuestion();
+    updateUI();
+    initDecorCanvas();
+    initPetals();
+    window.addEventListener("resize", initDecorCanvas);
+  </script>
+</body>
+</html>
